@@ -1,5 +1,6 @@
 """Smooth joint surface coordinates with original-face and crease bounds."""
 from __future__ import annotations
+from .calculation_progress import stage_progress
 import copy
 import math
 from dataclasses import replace
@@ -32,7 +33,7 @@ class SplineLayerWarp(SurfaceCoordinates):
             calls+=1
             if calls%4096==0:
                 if cancelled():raise WaveError('Geração cancelada.')
-                progress(f'Conferindo transições suaves: {calls} faces adicionais…')
+                stage_progress(progress,'geometry',f'Conferindo transições suaves: {calls} faces adicionais…')
             p=np.asarray(original);n=np.cross(p[1]-p[0],p[2]-p[0]);length=float(np.linalg.norm(n))
             if length<1e-20:raise WaveError('SPLINE_REFERENCE: face original degenerada.')
             if abs(n[2])<=1e-12*length:return 0.
@@ -44,7 +45,7 @@ class SplineLayerWarp(SurfaceCoordinates):
             edge_calls+=1
             if edge_calls%2048==0:
                 if cancelled():raise WaveError('Geração cancelada.')
-                progress(f'Conferindo quinas no campo suave: {edge_calls} arestas…')
+                stage_progress(progress,'geometry',f'Conferindo quinas no campo suave: {edge_calls} arestas…')
             if math.dist(a[:2],b[:2])<1e-10:return 0.
             return field.inverse_phase_error((a,b),field.phase_edge_error(a,b))+1e-8
         def batch(points,triangles,original):
@@ -55,7 +56,7 @@ class SplineLayerWarp(SurfaceCoordinates):
             curvature=sum(h[i,j]*abs(d[:,:,i]*d[:,:,j])*(1 if i==j else 2) for i,j in h)
             error=abs(n[:,2])/length*curvature.max(axis=1)/(6*field.cmin)+1e-8
             return np.where((abs(n[:,2])<=1e-12*length)|(p[:,:,2].max(axis=1)<=field.anchor),0.,error)
-        progress('Preservando o formato e as quinas com um campo contínuo suave…')
+        stage_progress(progress,'geometry','Preservando o formato e as quinas com um campo contínuo suave…')
         faces,error=_refine(vertices,faces,world,bound,settings.tolerance_mm,max_faces=3000000,
             crease_edges=creases,edge_bound=lambda a,b,ra,rb:edge(*sorted((tuple(ra),tuple(rb)))),
             reference_world=reference,batch_bound=batch)

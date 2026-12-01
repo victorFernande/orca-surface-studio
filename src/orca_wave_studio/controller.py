@@ -76,6 +76,8 @@ class StudioController:
         self._build_started=None
         self._build_request=None
         self._build_client_request_id=None
+        self._calculation=None
+        self._build_cancel=None
 
     def event(self, name: str, **details: Any) -> None:
         with self.lock:
@@ -117,8 +119,8 @@ class StudioController:
                     "model_preview":self._model_preview,"printer_profile":self._profile_summary,
                     "send_preview_available":self._send_preview_available,"head_map":head_map,
                     "build_client_request_id":self._build_client_request_id,
-                    "calculation":({"elapsed_seconds":int(time.monotonic()-self._build_started),
-                                    "phase":self._message} if self._build_started is not None and self._job else None)}
+                    "calculation":(self._calculation.state(job_id=self._job,
+                        cancelling=bool(self._build_cancel and self._build_cancel.is_set())) if self._calculation else None)}
 
     def invalidate(self, reason: str, *, preserve_conformal: bool=False) -> None:
         with self.lock:
@@ -130,6 +132,8 @@ class StudioController:
             self._result=None
             self._build_request=None
             self._build_started=None
+            self._calculation=None
+            self._build_cancel=None
             self._preview_verified=False
             self._opening_preview=False
             self._importing_preview=False
@@ -452,18 +456,28 @@ class StudioController:
             self.host.export_project(backup)
             self.invalidate('Preparando a peça com o perfil selecionado…')
             self._job=job;self._status='processing';self._build_started=time.monotonic()
+            from .calculation_progress import CalculationProgress
+            triangles=sum(len(v.get('triangles',())) for o in original.objects if str(o['id'])==selected[0]
+                          for v in o.get('volumes',()))
+            self._calculation=CalculationProgress(self.storage,settings.get('backend','roof_bending'),triangles,
+                                                  started=self._build_started)
+            cancel_event=threading.Event();self._build_cancel=cancel_event
         def cancelled():
-            with self.lock:return self._job!=job
+            with self.lock:return self._job!=job or cancel_event.is_set()
         def progress(message):
             with self.lock:
-                if self._job==job:self._message=message
+                if self._job==job and not cancel_event.is_set():
+                    self._message=str(message);self._calculation.update(message)
         def work():
             try:
                 from .surface_workflow import build_surface
                 result=build_surface(original,selected[0],backup,folder,executable,settings,
                                      progress=progress,cancelled=cancelled,workspace=workspace)
                 with self.lock:
-                    if cancelled() or not self.snapshot or self.snapshot.revision!=original.revision:return
+                    if cancelled() or not self.snapshot or self.snapshot.revision!=original.revision:
+                        if self._job==job:self.invalidate('Cálculo cancelado. A peça original foi preservada.')
+                        return
+                    self._calculation.finish()
                     self._result=result;self._status='ready';self._job=None;self._pending_open=open_after_study
                     self._build_request=request;self._build_started=None
                     self._message=('Superfície gerada com o perfil ativo. Abrindo o Preview para conferência.'
@@ -471,8 +485,11 @@ class StudioController:
                     self.event('integrated_surface_generated',sha256=result['sha256'],printer_contacted=False)
             except Exception as exc:
                 with self.lock:
-                    if not cancelled():
+                    if self._job==job and cancel_event.is_set():
+                        self.invalidate('Cálculo cancelado. A peça original foi preservada.')
+                    elif not cancelled():
                         self._job=None;self._status='error';self._message=str(exc);self._build_started=None
+                        self._calculation=None;self._build_cancel=None
                         self.event('integrated_surface_failed',reason=str(exc))
         threading.Thread(target=work,name='OrcaSurface-Build',daemon=True).start()
 
@@ -1024,7 +1041,14 @@ class StudioController:
                     self._build_client_request_id=request_id
                 self.build_surface(selected,payload.get('settings',{}),open_after_study=payload.get('open_preview',True))
             elif action=='cancel_build':
-                self.invalidate('Cálculo cancelado. A peça original foi preservada.')
+                job_id=payload.get('job_id')
+                with self.lock:
+                    if job_id and job_id!=self._job:pass
+                    elif self._build_cancel and self._job:
+                        self._build_cancel.set();self._pending_open=False
+                        self._message='Cancelando o cálculo…'
+                        if self._calculation:self._calculation.phase=self._message
+                    else:self.invalidate('Cálculo cancelado. A peça original foi preservada.')
             elif action=="generate_conformal":
                 self.generate(selected,{},conformal=True)
             elif action=="surface_study":

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "media": [
+    {
+      "file": "icon.png",
+      "kind": "icon",
+      "width": 512,
+      "height": 512,
+      "provenance": "Existing repository-owned 30-degree vector identity; rasterized locally."
+    },
+    {
+      "file": "icon.jpg",
+      "kind": "icon",
+      "width": 512,
+      "height": 512,
+      "provenance": "Existing repository-owned 30-degree vector identity; rasterized locally."
+    },
+    {
+      "file": "icon.svg",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "provenance": "Existing repository-owned 30-degree vector identity; rasterized locally."
+    },
+    {
+      "file": "thumbnail.png",
+      "kind": "cover",
+      "width": 1600,
+      "height": 900,
+      "provenance": "Repository-owned HTML/CSS composition using existing identity and explicitly labelled component captures."
+    },
+    {
+      "file": "banner-progress.png",
+      "kind": "banner",
+      "width": 1600,
+      "height": 900,
+      "provenance": "Repository-owned HTML/CSS composition using existing identity and explicitly labelled component captures."
+    },
+    {
+      "file": "banner-compatibility.png",
+      "kind": "banner",
+      "width": 1600,
+      "height": 900,
+      "provenance": "Repository-owned HTML/CSS composition using existing identity and explicitly labelled component captures."
+    },
+    {
+      "file": "preview-benchy-reference.jpg",
+      "kind": "native-preview-reference",
+      "width": 1586,
+      "height": 1095,
+      "provenance": "Byte-identical copy of docs/images/spacing-v0162/03-preview-casco.jpg; Orca native Preview from 0.16.2. Not a native or physical validation of candidate 0.16.6."
+    }
+  ]
+}

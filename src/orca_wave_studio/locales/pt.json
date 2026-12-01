@@ -10,6 +10,7 @@
     "warning_body": "Trajetórias não planares podem causar colisões do cabeçote, danificar a impressora e perder a peça. Use por sua conta e risco. Confira as folgas e acompanhe toda a impressão. Nunca deixe a impressora sem supervisão.",
     "warning_preview": "Envio por sua conta e risco. Leia e confirme o aviso amarelo antes de enviar o arquivo.",
     "warning_bead": "Há cordões abaixo da altura mínima do perfil. Recalcule a trajetória antes de enviar.",
-    "warning_send": "A folga do cabeçote, a deposição e as transições podem não estar validadas para sua impressora. Ao continuar, você assume os riscos deste arquivo."
+    "warning_send": "A folga do cabeçote, a deposição e as transições podem não estar validadas para sua impressora. Ao continuar, você assume os riscos deste arquivo.",
+    "warning_layers": "A contagem e a numeração de camadas exibidas no Orca ou no gerenciador da impressora podem ficar incorretas com trajetórias não planares."
   }
 }

@@ -24,6 +24,7 @@ from .printer_profile import number
 from .spline_phase import SplinePhase
 from .spline_layers import SplineLayerWarp
 from .material_sampling import material_samples
+from .calculation_progress import stage_progress
 
 
 def phase_cache_key(mesh,profile,minimum,maximum,slope,step_mm=.4,max_curve_height_mm=None):
@@ -140,7 +141,7 @@ def _solve(axes,regions,physical,profile,minimum,maximum,slope,anchor,
         if cancelled():raise WaveError('Geração cancelada.')
         result=solver.solve(raise_error=False)
         elapsed=time.monotonic()-started
-        progress(f'Distribuindo as camadas e suavizando transições: {elapsed:.0f} s…')
+        stage_progress(progress,'planning',f'Distribuindo as camadas e suavizando transições: {elapsed:.0f} s…')
         if result.info.status in ('solved','primal infeasible','dual infeasible'):break
     if result is None or result.x is None or not np.isfinite(result.x).all() or np.max(abs(result.x))>1000:
         if max_curve_height_mm is not None:
@@ -169,7 +170,7 @@ def curve_height_certificate(field,limit):
 
 def prepare_spline_warp(snapshot,object_id,settings,profile,resolved,*,progress=lambda message:None,cancelled=lambda:False,cache_folder=None):
     if cancelled():raise WaveError('Geração cancelada.')
-    progress('Reconhecendo o interior das superfícies e suas bordas…')
+    stage_progress(progress,'references','Reconhecendo o interior das superfícies e suas bordas…')
     mesh,regions=_references(snapshot,object_id,settings.max_slope_deg,4*settings.step_mm,cancelled=cancelled)
     if settings.max_curve_height_mm is not None and any(
             float(np.ptp(r['fitted'][:,2]))>settings.max_curve_height_mm+.05 for r in regions):
@@ -185,7 +186,7 @@ def prepare_spline_warp(snapshot,object_id,settings,profile,resolved,*,progress=
     maximum=number(resolved,'max_layer_height',profile.nozzle_mm*.75)
     if not 0<minimum<=profile.layer_mm<=maximum:
         raise WaveError('SPLINE_PROFILE: confira a altura e os limites de camada do perfil.')
-    progress('Conferindo também o material dentro do sólido e junto à base…')
+    stage_progress(progress,'material','Conferindo também o material dentro do sólido e junto à base…')
     physical=material_samples(mesh,cancelled=cancelled)
     key=phase_cache_key(mesh,profile,minimum,maximum,settings.max_slope_deg,settings.step_mm,settings.max_curve_height_mm)
     path=Path(cache_folder)/(key+'.npz') if cache_folder is not None else None
@@ -200,7 +201,7 @@ def prepare_spline_warp(snapshot,object_id,settings,profile,resolved,*,progress=
                         field.domain[2][1],require_global_profile_bounds=False) is None:
                     raise ValueError('reference alignment')
                 cache_hit=True
-                progress('Reutilizando o cálculo da peça e conferindo novamente formato e espaçamento…')
+                stage_progress(progress,'planning','Reutilizando o cálculo da peça e conferindo novamente formato e espaçamento…')
         except (OSError,ValueError,KeyError,WaveError):field=None
     if field is None:
         for _ in range(2):
@@ -210,7 +211,7 @@ def prepare_spline_warp(snapshot,object_id,settings,profile,resolved,*,progress=
             # proposal and add the coupled range constraints only when needed.
             if (settings.max_curve_height_mm is not None and
                     curve_height_certificate(field,None)['certified_peak_to_valley_upper_bound_mm']>settings.max_curve_height_mm):
-                progress('Ajustando o movimento ao limite de altura da curva…')
+                stage_progress(progress,'planning','Ajustando o movimento ao limite de altura da curva…')
                 field,audit=_solve(axes,regions,physical,profile,minimum,maximum,settings.max_slope_deg,anchor,
                     progress=progress,cancelled=cancelled,previous=field,max_curve_height_mm=settings.max_curve_height_mm)
             passes.append(audit)

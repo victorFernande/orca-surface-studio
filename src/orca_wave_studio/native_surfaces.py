@@ -14,6 +14,7 @@ from .profile_limits import limit_result
 from .project_io import write_model_project
 from .wall_selection import resolve_areas,sphere_modifier,audit_selected_paths
 from .surface_finishing import finishing_plan,verify_finishing_ranges,audit_finishing
+from .calculation_progress import stage_progress
 
 LOCAL_FIELDS=('zaa_enabled','zaa_min_z','zaa_minimize_perimeter_height','zaa_dont_alternate_fill_direction')
 
@@ -99,7 +100,7 @@ def build_local(snapshot,backup,folder,executable,resolved,profile,slicer,worksp
             except (ValueError,TypeError):
                 raise WaveError('WALL_SPEED: o perfil precisa informar velocidades de parede numéricas.')
             modifier['config'][key]=';'.join(f'{v:.9g}' for v in speeds)
-    progress(f"Preparando acabamento de {finishing['finishing_layer_mm']:g} mm nas faixas escolhidas…")
+    stage_progress(progress,'references',f"Preparando acabamento de {finishing['finishing_layer_mm']:g} mm nas faixas escolhidas…")
     from dataclasses import replace
     copied=obj
     if not areas:
@@ -111,6 +112,7 @@ def build_local(snapshot,backup,folder,executable,resolved,profile,slicer,worksp
     write_model_project(replace(snapshot,objects=(copied,)),model,settings,modifiers=modifiers,
                         layer_ranges=finishing['ranges'])
     if cancelled():raise WaveError('Geração cancelada.')
+    stage_progress(progress,'slice','Fatiando as áreas selecionadas com o perfil do Orca…')
     source,package=slicer(executable,model,folder/'slice',cancelled,workspace=workspace)
     receipt=verify(package,settings,extra_fields=LOCAL_FIELDS)
     finishing_receipt=verify_finishing_ranges(package,finishing)
@@ -123,7 +125,7 @@ def build_local(snapshot,backup,folder,executable,resolved,profile,slicer,worksp
     mapping={next(iter(labels)):object_id}
     selection_audit=audit_selected_paths(data,mapping,areas) if areas else None
     finishing_audit=audit_finishing(data,mapping,finishing,slope_limit)
-    progress('Conferindo os caminhos locais e os limites da impressora selecionada…')
+    stage_progress(progress,'paths_geometry','Conferindo os caminhos locais e os limites da impressora selecionada…')
     result=contour_result(data,profile,mapping)
     from .curve_height import audit_curve_height
     curve_height=audit_curve_height(result.report['deformed_points'],result.report['layer_ids'],
@@ -131,6 +133,7 @@ def build_local(snapshot,backup,folder,executable,resolved,profile,slicer,worksp
     if not result.report['nonplanar_extrusion_detected']:
         raise WaveError('FINISH_NO_EFFECT: não há contorno em Z compatível nesta região da peça.')
     if cancelled():raise WaveError('Geração cancelada.')
+    stage_progress(progress,'package','Conferindo o arquivo final e preparando o Preview…')
     output=folder/'surface.gcode';native=folder/'surface.gcode.3mf'
     atomic_write(output,result.gcode)
     build_sliced_package(result.gcode,native,project_3mf=package,plate_index=0,

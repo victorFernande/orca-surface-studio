@@ -19,6 +19,7 @@ from .project_io import write_model_project
 from .regional_shell import RegionalShellSettings
 from .surface_finishing import verify_finishing_ranges,audit_finishing
 from .bead_deposition import BeadHeightError,BeadMinimumError
+from .calculation_progress import stage_progress
 
 
 def build_continuous(snapshot,object_id,backup,folder,executable,resolved,profile,slicer,workspace,cancelled,progress,options,verify):
@@ -69,7 +70,7 @@ def build_continuous(snapshot,object_id,backup,folder,executable,resolved,profil
                       for v in o['volumes'] for p in v['vertices'])
         plan['ranges']=[{'min_z':profile.initial_layer_mm,'max_z':maximum_z,'layer_height':flat_height}]
         write_model_project(flat,model,native_settings,layer_ranges=plan['ranges'])
-        progress('Fatiando camadas contínuas nas coordenadas das superfícies…')
+        stage_progress(progress,'slice','Fatiando camadas contínuas nas coordenadas das superfícies…')
         source,package=slicer(executable,model,folder/('slice' if not attempt else f'slice-spacing-{attempt}'),cancelled,workspace=workspace)
         receipt=verify(package,native_settings,extra_fields=('zaa_enabled',));ranges=verify_finishing_ranges(package,plan)
         data=source.read_bytes()
@@ -78,7 +79,7 @@ def build_continuous(snapshot,object_id,backup,folder,executable,resolved,profil
         mapping={next(iter(labels)):str(object_id)}
         if spacing_enabled:
             from .spacing_plan import plan_spacing
-            progress('Conferindo a altura efetiva dos cordões e o material necessário…')
+            stage_progress(progress,'spacing','Conferindo a altura efetiva dos cordões e o material necessário…')
             grid,spacing=plan_spacing(data,warp,mapping,str(object_id),maximum,profile.initial_layer_mm,profile.height_mm)
             spacing_runs.append(spacing)
             if spacing['extra_slice_intervals']:
@@ -90,12 +91,12 @@ def build_continuous(snapshot,object_id,backup,folder,executable,resolved,profil
         if getattr(warp,'finite_beads',spacing_enabled):
             warp.deposition_model={'model':'logical_pitch_finite_bead_v1','profile_minimum_mm':minimum,'profile_maximum_mm':maximum,
                                    'reject_below_profile_minimum':bool(enforce_height_limits)}
-        progress('Restaurando o formato, a extrusão e as transições em XYZ…')
+        stage_progress(progress,'paths_geometry','Restaurando o formato, a extrusão e as transições em XYZ…')
         feedback=None
         try:
             if callable(getattr(warp,'replan_spacing',None)) and callable(getattr(warp,'normal_gaps',None)):
                 from .spacing_feedback import sampled_supported_heights
-                progress('Conferindo o espaçamento ao longo de toda a peça antes da restauração final…')
+                stage_progress(progress,'spacing','Conferindo o espaçamento ao longo de toda a peça antes da restauração final…')
                 feedback=sampled_supported_heights(data,warp,mapping,str(object_id),cancelled=cancelled,progress=progress)
                 warp.summary.setdefault('spacing_preflights',[]).append(feedback)
                 if feedback['maximum_mm']>maximum+2e-5:
@@ -116,6 +117,7 @@ def build_continuous(snapshot,object_id,backup,folder,executable,resolved,profil
             raise WaveError('BEAD_ADAPTATION: o cordão efetivo saiu dos limites do perfil; o resultado foi recusado.')
     if not sum(result.report['nonplanar_extrusion_segments_by_role'].values()):
         raise WaveError('LAYERS_NO_EFFECT: a fatia não confirmou camadas com movimento contínuo em Z.')
+    stage_progress(progress,'package','Conferindo o arquivo final e preparando o Preview…')
     audit=audit_finishing(result.gcode,mapping,plan,slope)
     from .curve_height import audit_curve_height
     curve_height=audit_curve_height(result.report['deformed_points'],result.report['layer_ids'],settings.max_curve_height_mm)

@@ -1,0 +1,257 @@
+{
+  "candidate_version": "0.16.6",
+  "date": "2026-12-01",
+  "unit_tests_passed": 325,
+  "warning_languages": {
+    "status": "PASS_WARNING_LANGUAGES",
+    "native_orca_controlled": false,
+    "printer_contacted": false,
+    "outcomes": [
+      {
+        "file": "model.html",
+        "languages": [
+          "de",
+          "en",
+          "es",
+          "fr",
+          "it",
+          "ja",
+          "pt"
+        ],
+        "restored_result": true,
+        "persistence": true,
+        "errors": []
+      },
+      {
+        "file": "dock.html",
+        "languages": [
+          "de",
+          "en",
+          "es",
+          "fr",
+          "it",
+          "ja",
+          "pt"
+        ],
+        "restored_result": true,
+        "persistence": true,
+        "errors": []
+      }
+    ]
+  },
+  "guided_component": {
+    "status": "PASS_GUIDED_COMPONENT",
+    "native_orca_controlled": false,
+    "printer_contacted": false,
+    "outcomes": [
+      {
+        "fallback": false,
+        "width": 1580,
+        "height": 1000,
+        "errors": [],
+        "four_steps": true,
+        "curve_height_range_mm": [
+          0.1,
+          5
+        ],
+        "curve_height_step_mm": 0.1,
+        "curve_height_default_mm": 5,
+        "invalid_curve_height_blocks_next": true,
+        "curve_height_change_invalidates_result": true,
+        "study_does_not_open_orca": true,
+        "explicit_transfer_only": true,
+        "stale_selection_invalidated": true,
+        "whole_model_in_guided_step": true,
+        "legacy_layout_removed": true,
+        "scope_survives_guided_navigation": true,
+        "single_calculate_click": true,
+        "visible_progress": true,
+        "unchanged_result_reused": true,
+        "error_retry": true,
+        "sliced_only_send_review": true
+      },
+      {
+        "fallback": true,
+        "width": 1580,
+        "height": 1000,
+        "errors": [],
+        "four_steps": true,
+        "curve_height_range_mm": [
+          0.1,
+          5
+        ],
+        "curve_height_step_mm": 0.1,
+        "curve_height_default_mm": 5,
+        "invalid_curve_height_blocks_next": true,
+        "curve_height_change_invalidates_result": true,
+        "study_does_not_open_orca": true,
+        "explicit_transfer_only": true,
+        "stale_selection_invalidated": true,
+        "whole_model_in_guided_step": true,
+        "legacy_layout_removed": true,
+        "scope_survives_guided_navigation": true,
+        "single_calculate_click": true,
+        "visible_progress": true,
+        "unchanged_result_reused": true,
+        "error_retry": true,
+        "sliced_only_send_review": true
+      },
+      {
+        "fallback": false,
+        "width": 390,
+        "height": 844,
+        "errors": [],
+        "four_steps": true,
+        "curve_height_range_mm": [
+          0.1,
+          5
+        ],
+        "curve_height_step_mm": 0.1,
+        "curve_height_default_mm": 5,
+        "invalid_curve_height_blocks_next": true,
+        "curve_height_change_invalidates_result": true,
+        "study_does_not_open_orca": true,
+        "explicit_transfer_only": true,
+        "stale_selection_invalidated": true,
+        "whole_model_in_guided_step": true,
+        "legacy_layout_removed": true,
+        "scope_survives_guided_navigation": true,
+        "single_calculate_click": true,
+        "visible_progress": true,
+        "unchanged_result_reused": true,
+        "error_retry": true,
+        "sliced_only_send_review": true
+      }
+    ]
+  },
+  "calculation_modal_component": {
+    "status": "PASS_CALCULATION_MODAL_COMPONENT",
+    "native_orca_controlled": false,
+    "printer_contacted": false,
+    "outcomes": [
+      {
+        "file": "model",
+        "width": 1580,
+        "height": 1000,
+        "theme": "dark",
+        "pending_zero": true,
+        "one_cancel_button": true,
+        "background_inert": true,
+        "real_stage_progress": true,
+        "overrun_explained": true,
+        "cancel_once": true,
+        "cancel_waits_for_worker": true,
+        "success_only_100": true,
+        "error_never_100": true,
+        "errors": []
+      },
+      {
+        "file": "model",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "pending_zero": true,
+        "one_cancel_button": true,
+        "background_inert": true,
+        "real_stage_progress": true,
+        "overrun_explained": true,
+        "cancel_once": true,
+        "cancel_waits_for_worker": true,
+        "success_only_100": true,
+        "error_never_100": true,
+        "errors": []
+      },
+      {
+        "file": "dock",
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "pending_zero": true,
+        "one_cancel_button": true,
+        "background_inert": true,
+        "real_stage_progress": true,
+        "overrun_explained": true,
+        "cancel_once": true,
+        "cancel_waits_for_worker": true,
+        "success_only_100": true,
+        "error_never_100": true,
+        "errors": []
+      }
+    ]
+  },
+  "send_dialog_component": {
+    "status": "PASS_SEND_DIALOG_COMPONENT",
+    "native_orca_controlled": false,
+    "outcomes": [
+      {
+        "width": 700,
+        "host_theme_readable": true,
+        "technical_checks_allowed": false,
+        "yellow_warning": true,
+        "confirmation_commands": 0,
+        "network_requests": 0,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "host_theme_readable": true,
+        "technical_checks_allowed": false,
+        "yellow_warning": true,
+        "confirmation_commands": 0,
+        "network_requests": 0,
+        "errors": []
+      },
+      {
+        "width": 700,
+        "host_theme_readable": true,
+        "technical_checks_allowed": true,
+        "yellow_warning": true,
+        "confirmation_commands": 1,
+        "network_requests": 0,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "host_theme_readable": true,
+        "technical_checks_allowed": true,
+        "yellow_warning": true,
+        "confirmation_commands": 1,
+        "network_requests": 0,
+        "errors": []
+      }
+    ]
+  },
+  "draft_kit": {
+    "status": "draft",
+    "files": 20,
+    "publication_allowed": false,
+    "plugin_id": null,
+    "archive_sha256": "8b32ebbacc80eb09cefed460d2f38b6981ce72a992aabb2e3e5a24b694144b55",
+    "archive_filename": "orcacloud-draft-0.16.6.zip"
+  },
+  "gallery_checks": {
+    "repository_and_packaged_gallery": true,
+    "decoded_images_each": 4,
+    "network_requests": 0
+  },
+  "native_candidate_validation": false,
+  "physical_validation": false,
+  "real_printer_contacted": false,
+  "cloud_listing_created": false,
+  "cloud_published": false,
+  "source_math_or_executable_gcode_changes": false,
+  "policy_unchanged": true,
+  "media_provenance": {
+    "component_demonstrations": "explicitly labelled",
+    "native_preview_reference_version": "0.16.2"
+  },
+  "independent_review": {
+    "status": "no_blocking_or_actionable_findings",
+    "manifest_and_zip_verified": true,
+    "embedded_modules_checked": 63,
+    "native_and_physical_still_pending": true
+  },
+  "installed_candidate_version": "0.16.6",
+  "installation_state_preserved": true,
+  "orca_restarted": false
+}
