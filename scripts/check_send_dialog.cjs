@@ -26,6 +26,7 @@ const {chromium}=require(process.env.WAVE_PLAYWRIGHT||'playwright');
       assert.equal(await page.locator('#send').isDisabled(),!scenario.allowed);
       assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(25, 29, 35)');
       assert.equal(await page.getByRole('alert').count(),1);
+      assert.match(await page.locator('#send-warning-layers').innerText(),/contagem.*camadas.*incorretas/i);
       assert.equal(await page.locator('.risk-warning').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 240, 173)');
       assert.equal(await page.locator('.risk-warning').evaluate(el=>getComputedStyle(el).color),'rgb(60, 41, 0)');
       assert.ok(await page.locator('#risk-title').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=20);

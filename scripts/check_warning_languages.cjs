@@ -14,7 +14,7 @@ const {chromium}=require(process.env.WAVE_PLAYWRIGHT||'playwright');
     for(const file of ['model.html','dock.html']){
       const html=fs.readFileSync(path.join(folder,file),'utf8');
       const initial=JSON.parse(html.match(/<script id="initial-state" type="application\/json">([\s\S]*?)<\/script>/)[1]);
-      const settings={step_mm:.4,max_slope_deg:30,retain_native_short_edges:true,backend:'continuous_layers',region_id:null,
+      const settings={step_mm:.4,max_slope_deg:30,max_curve_height_mm:5,retain_native_short_edges:true,backend:'continuous_layers',region_id:null,
         selection_mode:'all',selection_revision:null,wall_selection:[]};
       const result={sha256:'b'.repeat(64),study_kind:'surface',workflow:'integrated',object_id:String(initial.objects[0].id),
         revision:initial.revision,settings,report:{print_allowed:false,warp:{transition_kernel:'cubic_spline_phase_v1',reference_certificate_version:2}}};
@@ -44,6 +44,7 @@ const {chromium}=require(process.env.WAVE_PLAYWRIGHT||'playwright');
         await page.waitForFunction(code=>language===code&&state.language===code,code);
         assert.equal(await page.locator('#warning-title').innerText(),pack.translations.warning_title);
         assert.equal(await page.locator('#warning-body').innerText(),pack.translations.warning_body);
+        assert.equal(await page.locator('#warning-layers').innerText(),pack.translations.warning_layers);
         assert.equal(await page.locator('#guide-warning').innerText(),pack.translations.warning_preview);
         assert.equal(await page.locator('html').getAttribute('lang'),code);
         assert.equal(await page.locator('#guide-next').isEnabled(),true,'language choice must preserve the current study');

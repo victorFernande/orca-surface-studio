@@ -10,6 +10,7 @@
     "warning_body": "Nichtplanare Druckbahnen können Kollisionen des Druckkopfs verursachen, den Drucker beschädigen und das Bauteil ruinieren. Verwendung auf eigene Gefahr. Prüfen Sie die Freiräume und beaufsichtigen Sie den gesamten Druck. Lassen Sie den Drucker niemals unbeaufsichtigt.",
     "warning_preview": "Versand auf eigene Gefahr. Lesen und bestätigen Sie die gelbe Warnung, bevor Sie die Datei senden.",
     "warning_bead": "Einige Bahnen unterschreiten die minimale Schichthöhe des Profils. Berechnen Sie den Werkzeugweg vor dem Senden neu.",
-    "warning_send": "Druckkopffreiraum, Materialablage und Übergänge sind möglicherweise nicht für Ihren Drucker validiert. Wenn Sie fortfahren, übernehmen Sie die Risiken dieser Datei."
+    "warning_send": "Druckkopffreiraum, Materialablage und Übergänge sind möglicherweise nicht für Ihren Drucker validiert. Wenn Sie fortfahren, übernehmen Sie die Risiken dieser Datei.",
+    "warning_layers": "Die in Orca oder in der Druckerverwaltung angezeigte Anzahl und Nummerierung der Schichten kann bei nicht planaren Werkzeugbahnen unzutreffend sein."
   }
 }

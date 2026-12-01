@@ -7,6 +7,7 @@ from .branding import ICON_SVG
 from .language_packs import load_language_packs
 from .placement_ui import MARKUP as PLACEMENT_MARKUP,SCRIPT as PLACEMENT_SCRIPT
 from .model_preview_ui import SCRIPT as MODEL_PREVIEW_SCRIPT
+from .calculation_ui import STYLE as CALCULATION_STYLE,SCRIPT as CALCULATION_SCRIPT
 
 
 def get_studio_html(initial_state: dict | None = None, *, dock: bool = False) -> str:
@@ -18,6 +19,7 @@ def get_studio_html(initial_state: dict | None = None, *, dock: bool = False) ->
             .replace("__BRAND_ICON__", ICON_SVG.replace('<svg ', '<svg class="brandmark" role="img" aria-label="Trajetória subindo a 30 graus" ', 1))
             .replace("__PLACEMENT_MARKUP__",PLACEMENT_MARKUP).replace("__PLACEMENT_SCRIPT__",PLACEMENT_SCRIPT)
             .replace("__MODEL_PREVIEW_SCRIPT__",MODEL_PREVIEW_SCRIPT)
+            .replace("__CALCULATION_STYLE__",CALCULATION_STYLE).replace("__CALCULATION_SCRIPT__",CALCULATION_SCRIPT)
             .replace("__LANGUAGE_PACKS__", catalogs).replace("__STATE__", payload))
 
 
@@ -46,9 +48,10 @@ body.compact header:has(#panel-action:not([hidden])){height:auto;min-height:46px
 .study-modes{display:grid;grid-template-columns:1fr 1fr}.study-modes button{min-width:0;font-size:12px}.surface-mode .wave-only,.surface-mode #suggest,.surface-mode #analyze,.surface-mode #prepare-capture,.combined-mode #suggest{display:none!important}.surface-info{color:var(--text-muted);font-size:12px;margin:10px 0}.surface-mode .object:has(input:checked){background:var(--bg-input);border-color:var(--border-subtle)}.surface-mode .object:has(.pick-object[aria-pressed=true]){background:var(--bg-input);border-color:var(--border-subtle)}
 .safety-warning{flex-shrink:0;display:flex;align-items:flex-start;gap:14px;padding:16px 20px;background:#3b220f;color:#ffe7bf;border-left:6px solid #ffb238;border-bottom:2px solid #b57523;font-size:16px;line-height:1.5;overflow-wrap:anywhere}.safety-warning .warning-icon{flex:none;width:32px;height:32px;color:#ffbf4f;margin-top:2px}.safety-warning .warning-copy{min-width:0}.safety-warning strong{display:block;color:#ffd283;font-size:20px;line-height:1.3;font-weight:800}.safety-warning span{display:block;margin-top:6px}@media(max-width:600px){.safety-warning{padding:14px 12px;gap:10px}.safety-warning strong{font-size:18px}.safety-warning .warning-icon{width:26px;height:26px}}#placement-tools .row input{min-width:0;width:72px}#placement-tools label{display:block;margin:7px 0;color:var(--text-muted);font-size:12px}#placement-tools input{display:block;width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:var(--radius-sm)}#head-map-editor{margin-top:12px}
 .guided.compact .work,.guided.compact .side,.guided.compact .scroll{flex:none}.guided.compact .foot{position:static}#language{max-width:125px}
+__CALCULATION_STYLE__
 </style></head>
 <body class="guided surface-mode" data-mode="__LAYOUT__">
-<div class="safety-warning" role="alert" id="safety-warning"><svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20Z"/><path d="M12 9v5m0 3v.2"/></svg><div class="warning-copy"><strong id="warning-title">ATENÇÃO — RISCO DE COLISÃO E DANOS À IMPRESSORA</strong><span id="warning-body">Trajetórias não planares podem causar colisões do cabeçote, danificar a impressora e perder a peça. Use por sua conta e risco. Confira as folgas e acompanhe toda a impressão. Nunca deixe a impressora sem supervisão.</span></div></div>
+<div class="safety-warning" role="alert" id="safety-warning"><svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20Z"/><path d="M12 9v5m0 3v.2"/></svg><div class="warning-copy"><strong id="warning-title">ATENÇÃO — RISCO DE COLISÃO E DANOS À IMPRESSORA</strong><span id="warning-body">Trajetórias não planares podem causar colisões do cabeçote, danificar a impressora e perder a peça. Use por sua conta e risco. Confira as folgas e acompanhe toda a impressão. Nunca deixe a impressora sem supervisão.</span><span id="warning-layers">A contagem e a numeração de camadas exibidas no Orca ou no gerenciador da impressora podem ficar incorretas com trajetórias não planares.</span></div></div>
 <header><div class="brand">__BRAND_ICON__<h1>Orca <b>Surface</b> <span>Studio</span></h1></div><div class="row"><i id="link-dot" class="dot"></i><span id="connection" class="connection"></span><button id="theme" class="iconbtn" aria-label="Alternar tema" title="Alternar tema" data-icon="sun"></button></div></header>
 <main class="work"><aside class="side left shown" id="config"><div class="scroll">
 __PLACEMENT_MARKUP__
@@ -78,6 +81,7 @@ function renderLanguage(){
   $('language').value=language;document.documentElement.lang=language;
   document.documentElement.dir=languagePacks[language].direction;
   $('warning-title').textContent=warning('warning_title');$('warning-body').textContent=warning('warning_body');
+  $('warning-layers').textContent=warning('warning_layers');
   $('language').setAttribute('aria-label',warning('language'));$('language').title=warning('language');
 }
 const languageSelect=document.createElement('select');languageSelect.id='language';
@@ -626,7 +630,7 @@ function changeCurveHeight(input){
   generation=null;guideAwaitStudy=false;notice('');render();
 }
 curveRange.oninput=()=>changeCurveHeight(curveRange);curveNumber.oninput=()=>changeCurveHeight(curveNumber);
-const cancelBuild=node('button','wide outline','Cancelar cálculo');cancelBuild.id='cancel-build';cancelBuild.hidden=true;
+const cancelBuild=node('button','wide outline','Cancelar');cancelBuild.id='cancel-build';cancelBuild.hidden=true;
 $('study-actions').append(cancelBuild);cancelBuild.onclick=()=>send('cancel_build');
 function request(action,extra={}){
   if(!linked||controlsBusy())return;
@@ -678,7 +682,11 @@ guideNext.onclick=()=>{
   }
   else if(presentResult())send('open_preview',{sha256:state.result.sha256});
 };
+__CALCULATION_SCRIPT__
+const calculationModal=createCalculationModal(send,cancelBuild);
 function renderGuide(active,current,busy){
+  calculationModal.update({active:Boolean(pendingBuildId)||Boolean(state.calculation?.active??(state.calculation&&state.status==='processing')),
+    calculation:pendingBuildId?null:state.calculation,completed:current&&state.status==='ready',pending:Boolean(pendingBuildId),phase:state.message});
   curveBox.hidden=!guidedMode||guideStep!==1;
   const curveHeight=surfaceSettings().max_curve_height_mm;
   if(document.activeElement!==curveNumber)curveNumber.value=curveHeight??'';

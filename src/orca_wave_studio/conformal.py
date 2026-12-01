@@ -1,5 +1,6 @@
 """Restore a flattened Orca toolpath in physical XYZ for a preview-only conformal study."""
 from __future__ import annotations
+from .calculation_progress import stage_progress
 
 from collections import Counter
 from bisect import bisect_right
@@ -237,7 +238,7 @@ def _join_short_edges(parsed, selected, warp, step, minimum, tolerance,*,progres
             if move.obj==selected and move.deposits:layer_moves.setdefault(move.layer,[]).append(move)
     for index, m in enumerate(moves):
         if index%1000==0 and cancelled():raise WaveError('Geração cancelada.')
-        if index%10000==0:progress(f'Conferindo quinas e movimentos curtos: {100*index/max(1,len(moves)):.0f}%…')
+        if index%10000==0:stage_progress(progress,'paths_geometry',f'Conferindo quinas e movimentos curtos: {100*index/max(1,len(moves)):.0f}%…',index/max(1,len(moves)))
         if (not m.deposits or m.obj != selected or m.i in skipped or m.i in plans
                 or None in m.start or None in m.end or m.end[2] <= warp.anchor_z):
             continue
@@ -422,7 +423,7 @@ def process_conformal_gcode(source: bytes, warp, print_object_map: dict[int, str
 
     for i, line in enumerate(parsed.lines):
         if i%1000==0 and cancelled():raise WaveError('Geração cancelada.')
-        if i%20000==0:progress(f'Restaurando cordões e extrusão: {100*i/max(1,len(parsed.lines)):.0f}%…')
+        if i%20000==0:stage_progress(progress,'paths_restore',f'Restaurando cordões e extrusão: {100*i/max(1,len(parsed.lines)):.0f}%…',i/max(1,len(parsed.lines)))
         if i in skipped:
             if retract_debt > 1e-7:
                 raise WaveError(f"Linha {i+1}: união de arestas após retração não recuperada.")

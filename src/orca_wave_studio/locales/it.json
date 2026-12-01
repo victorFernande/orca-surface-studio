@@ -10,6 +10,7 @@
     "warning_body": "Le traiettorie non planari possono causare collisioni della testina, danneggiare la stampante e rovinare il pezzo. Utilizzare a proprio rischio. Verificare gli spazi liberi e sorvegliare l’intera stampa. Non lasciare mai la stampante incustodita.",
     "warning_preview": "Invio a proprio rischio. Leggere e confermare l’avviso giallo prima di inviare il file.",
     "warning_bead": "Alcuni cordoni sono sotto l’altezza minima del profilo. Ricalcolare il percorso prima dell’invio.",
-    "warning_send": "La distanza dalla testina, la deposizione e le transizioni potrebbero non essere validate per la stampante. Continuando, si accettano i rischi di questo file."
+    "warning_send": "La distanza dalla testina, la deposizione e le transizioni potrebbero non essere validate per la stampante. Continuando, si accettano i rischi di questo file.",
+    "warning_layers": "Il conteggio e la numerazione dei layer mostrati in Orca o nel gestore della stampante possono essere errati con percorsi non planari."
   }
 }

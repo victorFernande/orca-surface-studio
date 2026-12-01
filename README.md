@@ -2,6 +2,12 @@
 
 Nome atual do projeto: **Orca Surface Studio** (anteriormente Orca Wave Studio).
 
+A **0.16.6 candidata** informa que a contagem de camadas pode ficar incorreta
+em trajetórias não planares e reúne o modal de cálculo da 0.16.5. O material
+de pré-publicação inclui descrição PT/EN, ícones, capa, banners e um kit local
+com manifesto e hashes. **Nada foi publicado no Orca Cloud.** Veja a
+[pré-publicação e suas pendências](docs/orcacloud/README.md).
+
 A **0.16.4 experimental** acrescenta **Altura máxima da curva (mm)** no passo 1:
 0,1–5,0 mm, de 0,1 em 0,1 mm, com padrão de 5,0 mm. O valor limita o cálculo
 e os percursos emitidos; não certifica a folga do cabeçote. Veja o

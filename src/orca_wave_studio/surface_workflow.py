@@ -24,6 +24,7 @@ from .printer_profile import PrinterProfile
 from .project_io import write_model_project
 from .regional_shell import RegionalShellSettings
 from .roof_regions import roof_region_catalog,selected_region
+from .calculation_progress import stage_progress
 
 
 PROFILE_FIELDS=('gcode_flavor','nozzle_diameter','filament_diameter','layer_height','initial_layer_print_height',
@@ -149,21 +150,22 @@ def _build_surface_at_pose(snapshot,object_id,backup,folder,executable,settings=
     if any(k in options for k in ('selection_mode','selection_revision','wall_selection')):
         raise WaveError('A seleção por clique é usada no método de superfícies locais.')
     options['nominal_layer_height_mm']=profile.layer_mm
-    progress('Preparando a peça completa e preservando suas aberturas…')
+    stage_progress(progress,'geometry','Preparando a peça completa e preservando suas aberturas…')
     warp=BendingWarp(snapshot,object_id,RegionalShellSettings(**options),
                      region=selected_region(roof_region_catalog(snapshot,object_id),region_id))
     if cancelled():raise WaveError('Geração cancelada.')
     flat=folder/'prepared.3mf';write_model_project(warp.flattened_snapshot,flat,resolved)
-    progress('Fatiando a cópia com a impressora e o filamento selecionados…')
+    stage_progress(progress,'slice','Fatiando a cópia com a impressora e o filamento selecionados…')
     source,source_package=slicer(executable,flat,folder/'slice',cancelled,workspace=workspace)
     profile_receipt=verify_profile(source_package,resolved)
     data=source.read_bytes()
     labels={int(m) for m in re.findall(rb'(?mi)^;\s*printing object\s+.*?\bid:(\d+)\s+copy\s+0\s*$',data)}
     if len(labels)!=1:raise WaveError('A fatia precisa conter exatamente a peça da cópia preparada.')
     mapping={next(iter(labels)):str(object_id)}
-    progress('Aplicando Z, extrusão e os limites do perfil ativo…')
+    stage_progress(progress,'paths_geometry','Aplicando Z, extrusão e os limites do perfil ativo…')
     result=process_conformal_gcode(data,warp,mapping,str(object_id),printer_profile=profile)
     if cancelled():raise WaveError('Geração cancelada.')
+    stage_progress(progress,'package','Conferindo o arquivo final e preparando o Preview…')
     gcode=folder/'surface.gcode';package=folder/'surface.gcode.3mf'
     atomic_write(gcode,result.gcode)
     build_sliced_package(result.gcode,package,project_3mf=source_package,plate_index=0,
